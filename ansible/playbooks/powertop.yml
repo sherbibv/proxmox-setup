@@ -1,3 +1,4 @@
+---
 - name: Configure Powertop
   hosts: pve1
   vars_files:
@@ -5,23 +6,21 @@
   become: true
   tasks:
     - name: Install Powertop
-      apt:
+      ansible.builtin.apt:
         name: powertop
         state: present
 
-    - name: Copy the Powertop service file
-      copy:
-        src: ../files/powertop.service
+    - name: Install the Powertop systemd service  # noqa: no-relative-paths
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../files/powertop.service"
         dest: /etc/systemd/system/powertop.service
         owner: root
         group: root
-        mode: '0644'
+        mode: "0644"
 
-    - name: Reload systemd
-      command: systemctl daemon-reload
-
-    - name: Enable and start Powertop service
-      systemd:
+    - name: Enable and start the Powertop service
+      ansible.builtin.systemd:
         name: powertop.service
         enabled: true
         state: started
+        daemon_reload: true
